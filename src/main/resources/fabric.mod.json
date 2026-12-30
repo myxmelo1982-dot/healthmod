@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "healthunder",
+  "version": "1.0.0",
+  "name": "Health Under Crosshair",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.healthunder.HealthUnderCrosshair"] },
+  "depends": { "fabricloader": ">=0.18.4", "minecraft": "1.21.11", "fabric-api": "*", "java": ">=21" }
+}
