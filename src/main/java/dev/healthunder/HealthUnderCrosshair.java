@@ -35,8 +35,9 @@ public class HealthUnderCrosshair implements ClientModInitializer {
             renderReachCrosshair(graphics);
         }
 
-        // Red heart then a whole number, e.g. a heart followed by 2
-        String text = "\u2764" + (int) Math.ceil(target.getHealth() + target.getAbsorptionAmount());
+        // Red heart then hearts left, to the nearest half heart (rounded up): 10, 9.5, 0.5
+        int halves = (int) Math.ceil(target.getHealth() + target.getAbsorptionAmount());
+        String text = "\u2764" + (halves / 2) + (halves % 2 == 0 ? "" : ".5");
         int color = 0xFFFF5555;
 
         graphics.drawCenteredString(client.font, text,
@@ -47,17 +48,22 @@ public class HealthUnderCrosshair implements ClientModInitializer {
         }
     }
 
-    // Red plus with a small square in each corner, drawn over the normal crosshair
+    // Red plus with an L shape (two equal 2px arms) in each corner
     private static void renderReachCrosshair(GuiGraphics graphics) {
         int cx = (graphics.guiWidth() - 15) / 2 + 7;
         int cy = (graphics.guiHeight() - 15) / 2 + 7;
-        int color = 0xFFFF1744;
+        int red = 0xFFE00020;
 
-        graphics.fill(cx - 4, cy, cx + 5, cy + 1, color);
-        graphics.fill(cx, cy - 4, cx + 1, cy + 5, color);
-        for (int dx : new int[] {-4, 3}) {
-            for (int dy : new int[] {-4, 3}) {
-                graphics.fill(cx + dx, cy + dy, cx + dx + 2, cy + dy + 2, color);
+        graphics.fill(cx - 4, cy, cx + 5, cy + 1, red);
+        graphics.fill(cx, cy - 4, cx + 1, cy + 5, red);
+        for (int sx : new int[] {-1, 1}) {
+            for (int sy : new int[] {-1, 1}) {
+                int x = cx + sx * 4; // outer corner of the L
+                int y = cy + sy * 4;
+                int innerX = cx + sx * 3;
+                int innerY = cy + sy * 3;
+                graphics.fill(Math.min(x, innerX), y, Math.max(x, innerX) + 1, y + 1, red);
+                graphics.fill(x, Math.min(y, innerY), x + 1, Math.max(y, innerY) + 1, red);
             }
         }
     }
